@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Tableau de bord</h1>
+  <form id="dash-filters" data-url="{% url 'dashboard:data' %}" class="d-flex gap-2">
+    <select name="days" class="form-select" aria-label="Période">{% for v, l in periods %}<option value="{{ v }}" {% if v == 30 %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    {% if is_admin %}<select name="seller" class="form-select" aria-label="Vendeur"><option value="">Tous les vendeurs</option>{% for s in sellers %}<option value="{{ s.pk }}">{{ s.get_full_name|default:s.username }}</option>{% endfor %}</select>{% endif %}
+  </form></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg"><div class="kpi"><div class="v" id="k-revenue">—</div><div class="l">{% if is_staff %}Chiffre d'affaires TTC{% else %}Total de mes achats{% endif %}</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi"><div class="v" id="k-count">—</div><div class="l">Ventes validées</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi"><div class="v" id="k-paid">—</div><div class="l">Encaissé</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi"><div class="v" id="k-out">—</div><div class="l">Reste à encaisser</div></div></div>
+  <div class="col-6 col-lg"><div class="kpi"><div class="v" id="k-unpaid">—</div><div class="l">Ventes non soldées</div></div></div>
+  {% if is_staff %}<div class="col-6 col-lg"><div class="kpi"><div class="v"><span id="k-low">—</span> / <span id="k-empty">—</span></div><div class="l">Stocks faibles / épuisés</div></div></div>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="panel"><div class="panel-body"><h2>Chiffre d'affaires par jour</h2><div class="chart-box"><canvas id="c-daily"></canvas><div class="chart-empty">Aucune vente sur la période.</div></div></div></div></div>
+  <div class="col-lg-4"><div class="panel"><div class="panel-body"><h2>Ventes par catégorie</h2><div class="chart-box"><canvas id="c-cat"></canvas><div class="chart-empty">Aucune donnée.</div></div></div></div></div>
+  <div class="col-lg-7"><div class="panel"><div class="panel-body"><h2>Articles les plus vendus</h2><div class="chart-box"><canvas id="c-top"></canvas><div class="chart-empty">Aucune donnée.</div></div></div></div></div>
+  <div class="col-lg-5"><div class="panel"><div class="panel-body"><h2>Paiements par moyen</h2><div class="chart-box"><canvas id="c-method"></canvas><div class="chart-empty">Aucun paiement.</div></div></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

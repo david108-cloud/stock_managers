@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Supprimer{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Supprimer « {{ object }} » ?</h1></div>
+<div class="panel" style="max-width:640px"><div class="panel-body">
+<p>Les éléments liés à des données financières ou à un historique sont désactivés plutôt que supprimés.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Confirmer</button> <a class="btn btn-link" href="{{ cancel_url }}">Annuler</a></form>
+</div></div>
+{% endblock %}

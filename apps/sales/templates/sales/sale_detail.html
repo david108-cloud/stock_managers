@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ sale.reference }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ sale.reference }} <span class="badge text-bg-secondary fs-6">{{ sale.get_status_display }}</span>
+  <span class="badge text-bg-{% if sale.payment_status == 'paid' %}success{% elif sale.payment_status == 'partial' %}warning{% else %}danger{% endif %} fs-6">{{ sale.payment_status_label }}</span></h1>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if is_staff and sale.status == 'pending' %}<form method="post" action="{% url 'sales:sale_validate' sale.pk %}" data-confirm="Valider la vente ? Le stock sera mis à jour.">{% csrf_token %}<button class="btn btn-sm btn-accent">Valider la vente</button></form>{% endif %}
+    {% if is_staff and sale.status == 'validated' and sale.amount_due > 0 %}<a class="btn btn-sm btn-dark" href="{% url 'payments:payment_create' sale.pk %}">Enregistrer un paiement</a>{% endif %}
+    {% if sale.status == 'validated' %}<a class="btn btn-sm btn-outline-dark" href="{% url 'invoices:invoice_pdf' sale.pk %}">Télécharger la facture PDF</a>{% endif %}
+    {% if is_staff and sale.status != 'cancelled' %}<form method="post" action="{% url 'sales:sale_cancel' sale.pk %}" data-confirm="Annuler cette vente ?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Annuler</button></form>{% endif %}
+  </div></div>
+<p class="text-muted">Client : <strong>{{ sale.customer }}</strong> · Vendeur : {{ sale.seller }}
+  {% if is_staff %}· Commande : <a href="{% url 'orders:order_detail' sale.order.pk %}">{{ sale.order.reference }}</a>{% endif %}
+  {% if sale.validated_at %}· Validée le {{ sale.validated_at|date:"d/m/Y H:i" }}{% endif %}</p>
+<div class="panel table-responsive mb-4"><table class="table mb-0"><thead><tr><th>Article</th><th>Qté</th><th>PU HT</th><th>Remise %</th><th>Taxe %</th><th class="text-end">Total TTC</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l.product.name }}</td><td>{{ l.quantity }}</td><td>{{ l.unit_price }}</td><td>{{ l.discount_percent }}</td><td>{{ l.tax_rate }}</td><td class="text-end">{{ l.total }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="row g-3"><div class="col-lg-7"><div class="panel"><div class="panel-body"><h2>Paiements</h2>
+  <table class="table table-sm mb-0"><tbody>{% for p in payments %}<tr><td>{{ p.paid_at|date:"d/m/Y H:i" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference|default:"—" }}</td><td>{{ p.user|default:"—" }}</td><td class="text-end">{{ p.amount }}</td></tr>
+  {% empty %}<tr><td class="text-muted">Aucun paiement enregistré.</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="col-lg-5"><div class="panel"><div class="panel-body"><h2>Montants</h2><table class="totals w-100">
+  <tr><td>Brut HT</td><td>{{ sale.gross_amount }}</td></tr><tr><td>Remises</td><td>- {{ sale.discount_amount }}</td></tr>
+  <tr><td>Taxes</td><td>{{ sale.tax_amount }}</td></tr><tr class="fw-bold"><td>Net TTC</td><td>{{ sale.net_amount }}</td></tr>
+  <tr><td>Payé</td><td>{{ sale.amount_paid }}</td></tr><tr class="fw-bold"><td>Reste à payer</td><td>{{ sale.amount_due }}</td></tr></table></div></div></div></div>
+{% endblock %}
